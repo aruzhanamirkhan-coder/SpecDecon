@@ -130,8 +130,9 @@ def test_a_weak_peaks_height_error_is_not_inflated_by_a_second_optimisation(
     )
     assert errors[first, CENTER] is None and errors[first, HEIGHT] is None
     for name in (CENTER, HEIGHT, FWHM):
-        # (Within 1 %: J^T J is singular, and what is dropped for it is not exactly alike.)
-        assert errors[second, name] == pytest.approx(expected[second, name], rel=1e-2), name
+        # (Within 3 %: J^T J is singular, and what is dropped for it is not exactly alike;
+        # the linear algebra libraries of Windows and macOS differ by over 1 % here.)
+        assert errors[second, name] == pytest.approx(expected[second, name], rel=3e-2), name
 
 
 def lmfit_covariance(session):
