@@ -1,0 +1,57 @@
+# Ready-to-run programs for people without Python: SpecDecon.exe for Windows and
+# SpecDecon.app for macOS (Apple silicon); build-app.yml builds and smoke-tests them.
+# Every push to main or an integration branch is built, and every pull request to main,
+# so that a change anywhere in the code that breaks the built program shows at once.
+# Other branches: see build-branches.yml.
+# Pushing a version tag (v0.1.0, or v0.1.0-rc1 for a pre-release) also publishes them as a
+# GitHub Release, once the tests and both smoke runs have passed.
+name: build
+
+on:
+  push:
+    tags: ["v*"]
+    branches: [main, "integration/**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    if: github.ref_type == 'tag'
+    uses: ./.github/workflows/tests.yml
+
+  build:
+    uses: ./.github/workflows/build-app.yml
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: [test, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: release
+          pattern: SpecDecon-*
+          merge-multiple: true
+      - name: Publish the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sed "s|{tag}|$GITHUB_REF_NAME|g; s|{repository}|$GITHUB_REPOSITORY|g" \
+            bundle/release_notes.md > notes.md
+          flags=()
+          case "$GITHUB_REF_NAME" in *-*) flags+=(--prerelease) ;; esac
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            # A re-run of this job: replace the files.
+            gh release upload "$GITHUB_REF_NAME" release/* --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" release/* --verify-tag \
+              --title "SpecDecon $GITHUB_REF_NAME" --notes-file notes.md "${flags[@]}"
+          fi

@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use SpecDecon in your work, please cite it as below."
+title: "SpecDecon: interactive deconvolution of UV-Vis absorption spectra into peaks"
+type: software
+authors:
+  - family-names: "Amirkhanova"
+    given-names: "Aruzhan Bauyrzhankyzy"
+    alias: "Амирханова Аружан Бауыржанқызы"
+version: "0.2.0"
+date-released: "2026-12-06"
+license: MIT
+repository-code: "https://github.com/aruzhanamirkhan-coder/SpecDecon"

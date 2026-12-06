@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SpecDecon user guide</title>
+<style>
+body { font-family: sans-serif; }
+h1 { font-size: 22px; }
+h2 { font-size: 17px; margin-top: 22px; }
+h3 { font-size: 14px; }
+p.note { background-color: #e8f0fe; padding: 6px; }
+p.caution { background-color: #fff1d6; padding: 6px; }
+p.caption { color: #555555; font-size: 12px; }
+</style>
+</head>
+<body>
+
+<h1>SpecDecon user guide</h1>
+
+<p>SpecDecon splits a UV-Vis absorption spectrum into peaks. This guide goes through the work in the order you do it. A short tour of the window is in <b class="ui">Help</b> → <b class="ui">Tour</b>; this guide is always in <b class="ui">Help</b> → <b class="ui">User guide</b>.</p>
+
+<ul>
+<li><a href="#workflow">1. The work, step by step</a></li>
+<li><a href="#baseline">2. The baseline: a checklist</a></li>
+<li><a href="#end-200">3. The 200 nm end of carbon-dot spectra: two documented ways</a></li>
+<li><a href="#peaks">4. How many peaks</a></li>
+<li><a href="#results">5. Reading the results</a></li>
+<li><a href="#templates">6. Templates and a series of spectra</a></li>
+<li><a href="#project">7. Project files and Undo</a></li>
+<li><a href="#origin">8. Comparing with Origin</a></li>
+<li><a href="#sources">9. Sources</a></li>
+</ul>
+
+<a name="workflow"></a>
+<h2>1. The work, step by step</h2>
+
+<p><img src="images/en/window.png" width="720" alt="The window after opening a spectrum"></p>
+<p class="caption">The window after a spectrum is opened. The panel on the left lists the steps; the plot is in the middle; the spectrum information and the baseline and peaks panels are on the right.</p>
+
+<ol>
+<li><b>Open spectrum.</b> <b class="ui">Open spectrum…</b> reads a PerkinElmer UV WinLab export, a two-column text file or an Excel file.</li>
+<li><b>Range &amp; units.</b> Choose <b class="ui">Energy, eV</b>, <b class="ui">Wavelength, nm</b> or <b class="ui">Wavenumber, cm⁻¹</b>. The peaks are defined on this axis, and changing it removes them, so choose it first. In the panel <b class="ui">Range and data</b> the dashed lines on the plot, or the numbers, set the working range; a common practice is to fit the whole measured range (800–200 nm). Points above the saturation threshold are left out of the fit, not deleted: the instrument's limit is A = 10, so a threshold of 9.9 excludes those points. If the panel offers to correct the small step where the instrument changes lamps, <b class="ui">Correct</b> does it; nothing is corrected without your press.</li>
+<li><b>Baseline.</b> Turn on <b class="ui">Edit baseline</b> and click the plot to add anchors; drag an anchor to move it, right-click to delete it. See the checklist below.</li>
+<li><b>Subtract.</b> Press <b class="ui">Subtract</b>. After any change of the anchors, press it again.</li>
+<li><b>Add peaks.</b> Turn on <b class="ui">Edit peaks</b> and double-click each band, or use <b class="ui">Suggest peaks</b>. Drag a peak's top to move it, a side square to change its width.</li>
+<li><b>Fit.</b> <b class="ui">Fit</b> refines every value that is not locked and gives the uncertainties. Press it again after any change.</li>
+<li><b>Check.</b> Look at the residual under the spectrum, at R² and at the ⚠ marks in the table of peaks.</li>
+<li><b>Export.</b> <b class="ui">Export to Excel…</b> and <b class="ui">Save figure as PNG…</b> work with or without a fit. Without one, the files say that the peaks are manual: not fitted, no uncertainties.</li>
+</ol>
+
+<a name="baseline"></a>
+<h2>2. The baseline: a checklist</h2>
+
+<p>The baseline is what you believe the spectrum would be without the bands. Subtracting it must leave only the bands.</p>
+
+<ul>
+<li><b>Put anchors only where there is no absorption:</b> on the flat long-wavelength stretch (for carbon dots, about 800–540 nm) and in the valleys between the bands. An anchor on a band takes part of the band away.</li>
+<li><b>The baseline runs under the spectrum.</b> After <b class="ui">Subtract</b>, a warning (⚠) says where it runs above the spectrum; move the anchors nearby and subtract again.</li>
+<li><b>The result is flat and near zero</b> wherever there is no absorption. A slope left at the long-wavelength end, or a dip below zero in a valley, means that anchors are missing or in the wrong place.</li>
+<li><b>Look at the dashed part.</b> Beyond the outermost anchor the baseline is held level. When the anchors stop short of the end of the working range, that part is drawn dashed and a blue hint in the panel says so. It is information, not an error. What to do depends on what the signal there is: see the next section.</li>
+</ul>
+
+<p><img src="images/en/baseline-held.png" width="720" alt="Anchors only at 800 to 540 nm: the baseline is dashed beyond them and the panel explains"></p>
+<p class="caption">Anchors only at 800–540 nm. The baseline is held level, dashed, all the way to 200 nm, and the hint in the panel says what can be done. <b class="ui">Don't show again for this project</b> hides the hint for this project; <b class="ui">Settings</b> → <b class="ui">Hint where the baseline is held level</b> switches it off everywhere.</p>
+
+<a name="end-200"></a>
+<h2>3. The 200 nm end of carbon-dot spectra: two documented ways</h2>
+
+<p>The checklist says to anchor only where there is no absorption. Near 200 nm that is hard to say: the steep rise there is largely real absorption of the carbon core (the π→π* edge), in samples with HCl the tail of chloride absorption may add to it, and the instrument is least reliable at the end of its range. Both ways below are used in the literature. Choose one, state it in the methods, and do not mix them.</p>
+
+<h3>(a) Anchors down to 200 nm</h3>
+<p>This way is published, for example, by Zhylkybayeva et al. (<i>Sci. Rep.</i> <b>14</b>, 27812, 2024): the baseline is drawn through the places without absorption and on to the last point at 200 nm. The subtracted spectrum then falls to zero at 200 nm, which a sum of Gaussians can follow.</p>
+<p><b>Use it</b> to get results comparable with theirs. <b>The price:</b> the absorbance below about 230 nm is removed together with the baseline, so the areas and percentages of the UV bands depend on where the last anchors are put, and a band fitted near 5.7–6.0 eV partly describes what the forced zero left over. <b>In the methods, say</b> that the baseline was drawn through the end point at 200 nm, and that the percentages are shares of the baseline-corrected signal.</p>
+<p><img src="images/en/baseline-to-200.png" width="720" alt="Anchors down to 200 nm and the subtracted spectrum"></p>
+<p class="caption">Anchors down to 200 nm. The subtracted spectrum (green) comes back to zero at 200 nm.</p>
+
+<h3>(b) Anchors only where there is no absorption, and an edge band</h3>
+<p>Keep the anchors on the long-wavelength side, so that the rise stays in the data, and describe the rise with an <i>edge band</i>: a peak whose centre may lie beyond the end of the data (tick <b class="ui">Edge bands</b> above the peak table, and the box in the peak's row).</p>
+<p><b>Use it</b> when you do not want to remove the UV absorption with the baseline. <b>Mind:</b> only one side of such a band is measured, so Fit often runs to a limit and says <b>⚠ margin limit</b>. That value is set by the limit, not by the data: never report the edge band's centre as a transition. Its area is left out of <b>Area (%)</b> by default, so the percentages are those of the other peaks (Results has a box to count it in).</p>
+<p><img src="images/en/edge-band.png" width="720" alt="Baseline anchored at 800 to 540 nm, four peaks and an edge band"></p>
+<p class="caption">Anchors at 800–540 nm, four bands and an edge band (Peak 5). The warning about its margin is in the panel on the right.</p>
+
+<p class="note"><b>Which case am I in?</b> The dashed, held-level baseline and its hint show it: if the anchors stop short of 200 nm, the signal there is still in your data and no peak inside the range can describe it. Then either add anchors (way a), or describe the rise with an edge band (way b), or narrow the working range. It is your decision.</p>
+
+<p><b>A fitted background</b> is a third thing to compare, not a default. Put anchors where you believe there is no absorption, choose <i>power law</i> or <i>exponential</i> in the panel <b class="ui">Baseline</b> and press <b class="ui">Scattering background</b>: a dashed curve appears, and your own baseline stays. <b class="ui">Use as baseline</b> makes it the baseline. A smooth curve cannot bend to every anchor, so read the warning about where it runs above the spectrum. A background and an edge band can describe the same rise and trade off against each other: use one or the other.</p>
+
+<p><b>Check that your conclusions survive.</b> Fit the same spectrum both ways and compare what you report (the positions of the bands and the ratios between them, rather than the UV percentages). What stays the same in both is robust. The sources, and how sure each claim is, are in the research note <code>docs/research/baseline-practice.md</code> of the project's repository.</p>
+
+<a name="peaks"></a>
+<h2>4. How many peaks</h2>
+
+<ul>
+<li><b>A common practice:</b> fit the whole measured range, with at least four peaks.</li>
+<li><b>Suggestions only propose.</b> <b class="ui">Suggest peaks</b> marks the minima of the second derivative, which is where a band, also a hidden one that is only a shoulder, may be. Nothing is added until you accept a suggestion with ✓ (<b class="ui">Accept all</b> accepts the rest). A suggestion is not proof of a band, and not every band gets one: add a peak by hand if you have a reason to. Fit then finds the widths and the exact places.</li>
+<li><b>Read the residual.</b> It should look like noise around zero. Waves in it mean that a band is missing or misplaced: add or move a peak where the residual swings, and fit again.</li>
+<li><b>Use adjusted R².</b> Every added peak raises R². <b>Adjusted R²</b>, which is in <b class="ui">Results</b>, takes the number of fitted values into account: if it hardly rises, or falls, the extra peak is not needed. Compare R² only for the same baseline: each says how well the peaks describe what is left after that subtraction.</li>
+<li><b>Avoid peaks that only fit noise.</b> Suspect a peak whose height is close to the noise, whose width has shrunk to a point or two (⚠ minimum width), whose height is about zero, or whose uncertainty is as large as the value. Delete it or merge it with a neighbour. Two peaks may also swap places in a fit and still give a high R²: look at the plot.</li>
+</ul>
+
+<p><img src="images/en/suggest.png" width="720" alt="Suggested peaks S1 to S4 on the subtracted spectrum"></p>
+<p class="caption">Suggestions S1–S4 on the subtracted spectrum: arrows on the plot and a list on the right. Nothing is a peak yet.</p>
+
+<p><img src="images/en/fit.png" width="720" alt="Four fitted peaks, the residual and the table of peaks"></p>
+<p class="caption">After Fit: the four peaks and their sum on the spectrum, the residual with R², and the table of peaks with their uncertainties.</p>
+
+<a name="results"></a>
+<h2>5. Reading the results</h2>
+
+<p><b class="ui">Results</b> gives each peak's centre and FWHM in eV, nm and cm⁻¹, its height, area and share of the total area (<b>Area (%)</b>), each with ± one standard error, then R² and adjusted R², and the formulas, which can be copied as text, LaTeX or Word. The percentages are shares of the baseline-corrected signal, so state the baseline method with them.</p>
+
+<p><img src="images/en/results.png" width="720" alt="The Results window"></p>
+
+<p>A mark after a number says how its uncertainty was obtained (hover over a cell for details):</p>
+<table border="1" cellspacing="0" cellpadding="4">
+<tr><td><b>†</b></td><td>The error is computed as if the values that were locked, or that ended at a limit, were exactly known.</td></tr>
+<tr><td><b>‡</b></td><td>No error: the quantity depends on a value that ended at a limit of the fit. That value was set by the limit, not measured.</td></tr>
+<tr><td><b>*</b></td><td>Not fitted: the value is locked, so it has no error.</td></tr>
+<tr><td><b>§</b></td><td>Manual peaks: placed by hand and not fitted, so there is no uncertainty. <b class="ui">Fit</b> adds it.</td></tr>
+<tr><td><b>?</b></td><td>The fit could not estimate the error.</td></tr>
+<tr><td><b>—</b></td><td>There is no value (for example, a half-maximum point has no counterpart in that unit).</td></tr>
+</table>
+
+<p>A ⚠ in the table of peaks, and its full text in the panel <b class="ui">Peaks</b>, means that a value ended at a limit: widen the range, move or delete the peak. The area is the integral over the whole axis, not only over the working range.</p>
+
+<a name="templates"></a>
+<h2>6. Templates and a series of spectra</h2>
+
+<p><b class="ui">File</b> → <b class="ui">Save template…</b> keeps how you decomposed one spectrum: the peaks, the range, the axis, and where the baseline anchors are along x (not the spectrum itself). <b class="ui">File</b> → <b class="ui">Apply template…</b> applies it to the open spectrum. With <b class="ui">Baseline and peaks</b> the anchors are put in the same places on <i>this</i> spectrum's own curve, so every spectrum gets its own baseline, built the same way; with <b class="ui">Peaks only, keep my baseline</b> your own baseline stays. Then press <b class="ui">Fit</b>.</p>
+
+<p><b class="ui">File</b> → <b class="ui">Batch…</b> does this for many spectra: choose the template, the spectra and a folder, and press <b class="ui">Run</b>. Each spectrum is saved as a project file, and <code>summary.xlsx</code> has one row per spectrum with each peak's numbers and a <b>Notes</b> column.</p>
+
+<p><img src="images/en/batch.png" width="720" alt="The table of a finished batch"></p>
+<p class="caption">The results of a batch: one row for each spectrum.</p>
+
+<p class="caution"><b>Read the Notes before comparing numbers.</b> Peaks are matched across spectra by their number in the template, but Fit does not know which band is which: two peaks can swap places or move to neighbouring bands and still give a high R². Where that may have happened, the note says <b>Check peaks …</b>. To correct a spectrum, open its project (double-click its row), change it, save it, and then use <b class="ui">File</b> → <b class="ui">Build summary from projects…</b>.</p>
+
+<a name="project"></a>
+<h2>7. Project files and Undo</h2>
+
+<ul>
+<li><b class="ui">File</b> → <b class="ui">Save project</b> keeps the spectrum itself and all your work in one <code>.specdecon</code> file, so the original file is not needed. <b class="ui">Open project…</b> brings it back, also on another computer. A star in the window's title (on a Mac, a dot in the red button) means unsaved changes.</li>
+<li>Every change can be undone: <b class="ui">Edit</b> → Undo (Ctrl+Z, on a Mac Cmd+Z), and done again with Redo. A whole drag of the mouse is one step.</li>
+<li>The project file keeps the header of the spectrum file, including the operator's name that the instrument recorded. Remember this when you share it.</li>
+</ul>
+
+<a name="origin"></a>
+<h2>8. Comparing with Origin</h2>
+
+<p>To check a result against OriginPro (Peak Analyzer), repeat the same decomposition there with the same anchors, range and peaks. <a href="origin-comparison.en.md">Origin comparison, step by step</a> says what to click and which numbers to compare. Differences in the third or fourth digit are normal; a large one usually means that the baseline, the range or the starting peaks differ.</p>
+
+<a name="sources"></a>
+<h2>9. Sources</h2>
+
+<ul>
+<li>Zhylkybayeva N. et al. Size dependent properties of Gd<sup>3+</sup>-free versus Gd<sup>3+</sup>-doped carbon dots for bioimaging application. <i>Sci. Rep.</i> <b>14</b>, 27812 (2024). <a href="https://doi.org/10.1038/s41598-024-76500-z">doi:10.1038/s41598-024-76500-z</a>. The baseline drawn down to the last point at 200 nm, then Gaussians on an eV axis.</li>
+<li>Baseline practice, the origin of the rise below 230 nm, and the choices above, with sources and how sure each claim is: <code>docs/research/baseline-practice.md</code> in the project's repository (in English).</li>
+<li>OriginLab, Peak Analyzer: <a href="https://docs.originlab.com/origin-help/peakanalyzer-baselinemode/">baseline modes</a>.</li>
+</ul>
+
+</body>
+</html>

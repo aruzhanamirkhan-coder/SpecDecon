@@ -1,0 +1,190 @@
+THIRD-PARTY NOTICES
+
+SpecDecon itself is released under the MIT License. The ready-to-run builds also
+contain the software listed here, each under its own license. Which files a build
+holds differs a little between Windows and macOS.
+
+
+QT AND PYSIDE6 (LGPL)
+
+SpecDecon uses the Qt libraries and PySide6 (Qt for Python, with shiboken6) under
+the GNU Lesser General Public License, version 3 (LGPL-3.0). Both license texts
+that apply, the LGPL and the GNU General Public License it builds on, are at the
+end of these notices.
+
+They are used unmodified, as published in the official PySide6 packages
+(https://pypi.org/project/PySide6/), and are loaded as separate shared libraries.
+Their source code, for the version listed under "License texts", is at
+  https://download.qt.io/official_releases/qt/
+  https://download.qt.io/official_releases/QtForPython/
+  https://code.qt.io/cgit/pyside/pyside-setup.git/
+
+You may use your own build of Qt or PySide6 with SpecDecon, and you may study the
+program as far as needed to find faults in such a change:
+  - macOS: replace the libraries inside SpecDecon.app, in
+    Contents/Frameworks/PySide6 and Contents/Frameworks/shiboken6, then sign the
+    app again: codesign --force --deep --sign - SpecDecon.app
+  - Windows: SpecDecon.exe is one file that unpacks its libraries each time it
+    starts, so build it again with your libraries: install them with SpecDecon's
+    source code and run  pyinstaller --noconfirm bundle/specdecon.spec
+SpecDecon's source code and build recipe are available from whoever gave you the
+program, if you do not have them.
+
+Qt itself includes third-party code, listed at
+https://doc.qt.io/qt-6/licenses-used-in-qt.html
+
+
+LIBRARIES
+
+* Python (interpreter and standard library)
+  License: PSF-2.0
+  https://www.python.org
+* Qt
+  License: LGPL-3.0-only
+  https://www.qt.io
+* PySide6 (Qt for Python)
+  License: LGPL-3.0-only
+  https://pyside.org
+* shiboken6
+  License: LGPL-3.0-only
+  https://pyside.org
+* NumPy
+  License: BSD-3-Clause, with parts under 0BSD, MIT, Zlib and CC0-1.0
+  https://numpy.org
+* SciPy
+  License: BSD-3-Clause
+  https://scipy.org
+* lmfit
+  License: BSD-3-Clause
+  https://lmfit.github.io/lmfit-py/
+* asteval
+  License: MIT
+  https://github.com/lmfit/asteval
+* uncertainties
+  License: BSD-3-Clause
+  https://github.com/lmfit/uncertainties
+* dill
+  License: BSD-3-Clause
+  https://github.com/uqfoundation/dill
+* pyqtgraph
+  License: MIT
+  https://www.pyqtgraph.org
+* Matplotlib (with the DejaVu and STIX fonts)
+  License: Matplotlib license (based on PSF-2.0); fonts: DejaVu license, SIL OFL 1.1
+  https://matplotlib.org
+* contourpy
+  License: BSD-3-Clause
+  https://github.com/contourpy/contourpy
+* cycler
+  License: BSD-3-Clause
+  https://github.com/matplotlib/cycler
+* kiwisolver
+  License: BSD-3-Clause
+  https://github.com/nucleic/kiwi
+* fontTools
+  License: MIT
+  https://github.com/fonttools/fonttools
+* pyparsing
+  License: MIT
+  https://github.com/pyparsing/pyparsing
+* python-dateutil
+  License: BSD-3-Clause
+  https://github.com/dateutil/dateutil
+* packaging
+  License: Apache-2.0 or BSD-2-Clause
+  https://github.com/pypa/packaging
+* Pillow
+  License: MIT-CMU
+  https://python-pillow.github.io
+* openpyxl
+  License: MIT
+  https://openpyxl.readthedocs.io
+* et_xmlfile
+  License: MIT
+  https://foss.heptapod.net/openpyxl/et_xmlfile
+* colorama (Windows)
+  License: BSD-3-Clause
+  https://github.com/tartley/colorama
+* tzdata (Windows)
+  License: Apache-2.0
+  https://github.com/python/tzdata
+* typing_extensions
+  License: PSF-2.0
+  https://github.com/python/typing_extensions
+* PyInstaller (the program's launcher)
+  License: GPL-2.0-or-later with the PyInstaller bootloader exception; runtime hooks: Apache-2.0
+  https://pyinstaller.org
+
+
+NATIVE LIBRARIES
+
+These come inside Python, NumPy, SciPy, Pillow and Matplotlib.
+
+* OpenSSL
+  License: Apache-2.0
+  https://www.openssl.org
+* libffi
+  License: MIT
+  https://sourceware.org/libffi/
+* SQLite
+  License: Public domain
+  https://www.sqlite.org
+* Expat
+  License: MIT
+  https://libexpat.github.io
+* mpdecimal
+  License: BSD-2-Clause
+  https://www.bytereef.org/mpdecimal/
+* bzip2
+  License: bzip2 license (BSD style)
+  https://sourceware.org/bzip2/
+* XZ Utils (liblzma)
+  License: 0BSD / public domain
+  https://tukaani.org/xz/
+* zlib and zlib-ng
+  License: Zlib
+  https://github.com/zlib-ng/zlib-ng
+* OpenBLAS (with LAPACK)
+  License: BSD-3-Clause
+  https://www.openblas.net
+* GCC runtime libraries (libgfortran, libgcc)
+  License: GPL-3.0-or-later with the GCC Runtime Library Exception
+  https://gcc.gnu.org
+* libquadmath
+  License: LGPL-2.1-or-later
+  https://gcc.gnu.org/onlinedocs/libquadmath/
+* FreeType
+  License: FreeType License (FTL). Portions of this software are copyright
+  The FreeType Project (https://freetype.org). All rights reserved.
+  https://freetype.org
+* libjpeg-turbo
+  License: IJG, BSD-3-Clause and Zlib. This software is based in part on the work of
+  the Independent JPEG Group.
+  https://libjpeg-turbo.org
+* libtiff
+  License: libtiff license (BSD style)
+  https://libtiff.gitlab.io/libtiff/
+* libwebp
+  License: BSD-3-Clause
+  https://chromium.googlesource.com/webm/libwebp
+* OpenJPEG
+  License: BSD-2-Clause
+  https://www.openjpeg.org
+* libavif
+  License: BSD-2-Clause
+  https://github.com/AOMediaCodec/libavif
+* Little CMS
+  License: MIT
+  https://www.littlecms.com
+* libxcb and libXau
+  License: MIT (X11)
+  https://xcb.freedesktop.org
+* Microsoft Visual C++ runtime (Windows)
+  License: Microsoft Software License Terms (redistributable)
+  https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist
+
+The full license texts of the libraries, with their copyright notices, are in the
+"License texts" part below. It is put together when a build is made, from the
+versions that go into it. The DejaVu and STIX font licenses are among
+Matplotlib's data files in the build. When SpecDecon runs from its source code,
+the license texts are with the installed packages instead.

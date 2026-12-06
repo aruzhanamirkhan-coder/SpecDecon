@@ -1,0 +1,24 @@
+# Builds on every other branch, but only when something about building changes, to keep
+# runs short. main and the integration branches are
+# built on every push by build.yml. (GitHub filters paths per workflow, not per branch,
+# hence two files.)
+name: build-branches
+
+on:
+  push:
+    branches-ignore: [main, "integration/**"]
+    paths:
+      - bundle/**
+      - pyproject.toml
+      - constraints.txt
+      - .github/workflows/build.yml
+      - .github/workflows/build-app.yml
+      - .github/workflows/build-branches.yml
+      - src/specdecon/gui/smoke.py
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: ./.github/workflows/build-app.yml

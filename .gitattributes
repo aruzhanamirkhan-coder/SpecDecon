@@ -1,0 +1,4 @@
+* text=auto
+
+# Instrument exports are test data: keep them byte-for-byte (CRLF) on every OS.
+tests/fixtures/** -text
