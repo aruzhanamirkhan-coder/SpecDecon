@@ -563,6 +563,33 @@
     html[lang="en"] [data-lang="ru"] { display: none; }
     html[lang="en"] [data-lang="en"] { display: revert; }
 
+
+    .cite-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .cite-text {
+      font-size: 0.95rem;
+      line-height: 1.55;
+      overflow-wrap: anywhere;
+      margin: 0 0 14px;
+    }
+    .cite-copy {
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: 8px;
+      padding: 7px 14px;
+      cursor: pointer;
+    }
+    .cite-copy:hover { border-color: var(--accent); }
+
     @media (max-width: 680px) {
       .download-grid,
       .features-grid {
@@ -944,14 +971,33 @@
         </div>
       </div>
     </section>
+    <section class="section" id="cite">
+      <div class="container">
+        <h2 class="section-title">
+          <span data-lang="ru">Как цитировать</span>
+          <span data-lang="en">How to cite</span>
+        </h2>
+        <p class="section-lead">
+          <span data-lang="ru">Если SpecDecon помог в вашей работе, пожалуйста, сошлитесь на него и укажите версию (она есть в окне «О программе»).</span>
+          <span data-lang="en">If SpecDecon helped your work, please cite it and give the version you used (it is in Help → About).</span>
+        </p>
+        <div class="cite-box">
+          <p class="cite-text" id="cite-text">Amirkhanova, A. B. (2026). <em>SpecDecon: Interactive deconvolution of UV-Vis absorption spectra into peaks</em> (Version <span class="ver-num">0.2.1</span>) [Computer software]. https://github.com/aruzhanamirkhan-coder/SpecDecon</p>
+          <button type="button" class="cite-copy" id="cite-copy">
+            <span data-lang="ru">Скопировать ссылку</span>
+            <span data-lang="en">Copy citation</span>
+          </button>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer>
     <div class="container">
       <div class="footer-inner">
         <div>
-          <span data-lang="ru"><strong>SpecDecon</strong> <span class="ver-label">v0.2.0</span> · Автор: Амирханова Аружан Бауыржанқызы</span>
-          <span data-lang="en"><strong>SpecDecon</strong> <span class="ver-label">v0.2.0</span> · Author: Amirkhanova Aruzhan Bauyrzhankyzy</span>
+          <span data-lang="ru"><strong>SpecDecon</strong> <span class="ver-label">v0.2.0</span> · Автор: Амирханова Аружан Бауыржанқызы · ORCID <a href="https://orcid.org/0009-0003-4999-7059" target="_blank" rel="noopener">0009-0003-4999-7059</a></span>
+          <span data-lang="en"><strong>SpecDecon</strong> <span class="ver-label">v0.2.0</span> · Author: Amirkhanova Aruzhan Bauyrzhankyzy · ORCID <a href="https://orcid.org/0009-0003-4999-7059" target="_blank" rel="noopener">0009-0003-4999-7059</a></span>
         </div>
         <div class="footer-links">
           <a href="https://github.com/aruzhanamirkhan-coder/SpecDecon" target="_blank" rel="noopener">
@@ -1019,6 +1065,21 @@
         setOsTab('win');
       }
 
+      // Copy the reference (plain text, without the italics)
+      var copyButton = document.getElementById('cite-copy');
+      copyButton.addEventListener('click', function () {
+        var text = document.getElementById('cite-text').textContent.replace(/\s+/g, ' ').trim();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(function () {});
+        }
+        copyButton.classList.add('copied');
+        var spans = copyButton.querySelectorAll('span');
+        var old = [spans[0].textContent, spans[1].textContent];
+        spans[0].textContent = 'Скопировано ✓';
+        spans[1].textContent = 'Copied ✓';
+        setTimeout(function () { spans[0].textContent = old[0]; spans[1].textContent = old[1]; }, 1600);
+      });
+
       // Silently refresh download URLs & sizes if a newer GitHub release is published later
       if (typeof fetch === 'function') {
         fetch('https://api.github.com/repos/aruzhanamirkhan-coder/SpecDecon/releases/latest', {
@@ -1030,6 +1091,10 @@
             var labels = document.querySelectorAll('.ver-label');
             for (var i = 0; i < labels.length; i++) {
               labels[i].textContent = rel.tag_name;
+            }
+            var nums = document.querySelectorAll('.ver-num');
+            for (var j = 0; j < nums.length; j++) {
+              nums[j].textContent = rel.tag_name.replace(/^v/, '');
             }
             rel.assets.forEach(function (asset) {
               var mb = Math.round(asset.size / (1024 * 1024));
