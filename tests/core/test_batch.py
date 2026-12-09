@@ -13,6 +13,7 @@ import numpy as np
 import openpyxl
 import pytest
 
+from specdecon import CITE_URL, __version__
 from specdecon.core import (
     AnalysisSession,
     Batch,
@@ -211,6 +212,15 @@ def test_the_header_row_and_the_names_stay_in_view(series):
 
     assert sheet.freeze_panes == "B2"
     assert sheet["A1"].value == "Spectrum"
+
+
+def test_the_last_note_of_the_summary_says_which_version_made_it_and_how_to_cite_it(series):
+    _, _, summary = series
+
+    sheet = openpyxl.load_workbook(summary)["Summary"]
+
+    texts = [row[0] for row in sheet.iter_rows(values_only=True) if row[0] is not None]
+    assert texts[-1] == f"Made with SpecDecon {__version__}. How to cite it: {CITE_URL}"
 
 
 def test_saturated_spectra_say_how_many_points_were_left_out(series):

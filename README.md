@@ -2,15 +2,15 @@
 
 Interactive deconvolution of UV-Vis absorption spectra into peaks: manual baseline, mouse-draggable peaks, peak formulas and exportable tables. Windows and macOS.
 
-Author: **Amirkhanova Aruzhan Bauyrzhankyzy** (Амирханова Аружан Бауыржанқызы)
+Author: **Amirkhanova Aruzhan Bauyrzhankyzy** (Амирханова Аружан Бауыржанқызы), ORCID [0009-0003-4999-7059](https://orcid.org/0009-0003-4999-7059)
 
 **Download:** ready-to-run programs for Windows and macOS are on the [Releases](https://github.com/aruzhanamirkhan-coder/SpecDecon/releases/latest) page; how to install and start them: [`docs/download.md`](docs/download.md) (Russian and English). No Python is needed.
 
 **Скачать:** готовые программы для Windows и macOS — на странице [Releases](https://github.com/aruzhanamirkhan-coder/SpecDecon/releases/latest); как установить и запустить: [`docs/download.md`](docs/download.md). Python не нужен.
 
-SpecDecon is free and open source under the [MIT License](LICENSE). Bug reports and suggestions are welcome as [GitHub issues](https://github.com/aruzhanamirkhan-coder/SpecDecon/issues). If you use it in published work, please cite it ([`CITATION.cff`](CITATION.cff), or “Cite this repository” on GitHub).
+SpecDecon is free and open source under the [MIT License](LICENSE). Bug reports and suggestions are welcome as [GitHub issues](https://github.com/aruzhanamirkhan-coder/SpecDecon/issues). If you use it in published work, please cite it: see [How to cite](#how-to-cite).
 
-Status: in development. So far the app opens a PerkinElmer UV WinLab ASCII, two-column text or Excel spectrum (see below), shows its header information and plots it against energy (eV), wavelength (nm), wavenumber (cm⁻¹) or a quantity given by your own X formula (see below), lets you choose the working range, highlights saturated points, finds the small step where the instrument changes lamps and corrects it if you ask (see below), applies your own Y formula and subtracts an Origin-style baseline drawn through anchor points (Line, Spline or BSpline), or a smooth background fitted at the anchors' places (power law or exponential, see below). It warns when the subtracted baseline runs above the spectrum, and says where. To get close to the data there are a magnifier (drag a box), zoom buttons, the mouse wheel and trackpad scroll and pinch. Peaks are added with a double-click and shaped by dragging; SpecDecon can also suggest where they may be, hidden ones too (see below). A table under the plot switches each one between Gaussian, Lorentzian and Voigt, takes typed values, locks parameters and deletes peaks. Every change can be undone and redone (see below). The Fit button refines the unlocked parameters with lmfit and shows R², the residual, standard errors and warnings about values that ended at a limit. The Results window gives each peak's center and FWHM in eV, nm and cm⁻¹ (and on a custom X axis), height, area and share of the total area with uncertainties, the fit statistics, and the general, per-peak and sum formulas, which can be copied as plain text, LaTeX or Word (UnicodeMath). The peaks can be exported as an Excel workbook (data and curves, editable Excel charts of them (see below), peak table, fit statistics, formulas and settings) and as a 300 dpi PNG figure with a residual panel. Fit is not required for either: for peaks placed by hand, or edited since the last fit, the Results window and both files give the same numbers without uncertainties, marked “Manual peaks — not fitted, no uncertainties”. The work on a spectrum can be saved as a project file and reopened later, also on another computer (see below). The way one spectrum was decomposed can be saved as a template and applied to another, or to a whole series at once, with a table comparing the results (see below). A collapsible step-by-step guide, a guided tour of the window on the first launch (Help → Tour), a user guide in Russian and English with screenshots (Help → User guide, see below) and a Russian or English interface come with it; Help → About shows the version, author and license, and the licenses of the third-party libraries.
+Status: in development. So far the app opens a PerkinElmer UV WinLab ASCII, two-column text or Excel spectrum (see below), shows its header information and plots it against energy (eV), wavelength (nm), wavenumber (cm⁻¹) or a quantity given by your own X formula (see below), lets you choose the working range, highlights saturated points, finds the small step where the instrument changes lamps and corrects it if you ask (see below), applies your own Y formula and subtracts an Origin-style baseline drawn through anchor points (Line, Spline or BSpline), or a smooth background fitted at the anchors' places (power law or exponential, see below). It warns when the subtracted baseline runs above the spectrum, and says where. To get close to the data there are a magnifier (drag a box), zoom buttons, the mouse wheel and trackpad scroll and pinch. Peaks are added with a double-click and shaped by dragging; SpecDecon can also suggest where they may be, hidden ones too (see below). A table under the plot switches each one between Gaussian, Lorentzian and Voigt, takes typed values, locks parameters and deletes peaks. Every change can be undone and redone (see below). The Fit button refines the unlocked parameters with lmfit and shows R², the residual, standard errors and warnings about values that ended at a limit. The Results window gives each peak's center and FWHM in eV, nm and cm⁻¹ (and on a custom X axis), height, area and share of the total area with uncertainties, the fit statistics, and the general, per-peak and sum formulas, which can be copied as plain text, LaTeX or Word (UnicodeMath). The peaks can be exported as an Excel workbook (data and curves, editable Excel charts of them (see below), peak table, fit statistics, formulas and settings) and as a 300 dpi PNG figure with a residual panel. Fit is not required for either: for peaks placed by hand, or edited since the last fit, the Results window and both files give the same numbers without uncertainties, marked “Manual peaks — not fitted, no uncertainties”. The work on a spectrum can be saved as a project file and reopened later, also on another computer (see below). The way one spectrum was decomposed can be saved as a template and applied to another, or to a whole series at once, with a table comparing the results (see below). A collapsible step-by-step guide, a guided tour of the window on the first launch (Help → Tour), a user guide in Russian and English with screenshots (Help → User guide, see below) and a Russian or English interface come with it; Help → About shows the version, author, how to cite it (with a Copy button) and license, and the licenses of the third-party libraries.
 
 ## The X axis
 
@@ -226,9 +226,29 @@ Ready-to-run builds for Windows and for Macs with Apple silicon; no Python neede
 
 Готовые программы для Windows и Mac (Apple silicon), Python не нужен: **[как скачать, открыть и пройти предупреждения Windows и macOS](docs/download.md#по-русски)**.
 
-## License and citation
+## How to cite
 
-SpecDecon is released under the [MIT License](LICENSE). The ready-to-run builds also contain third-party software, including Qt and PySide6 under the LGPL: see the [third-party notices](src/specdecon/licenses/THIRD_PARTY_NOTICES.txt). If you use it in your work, please cite it as described in [CITATION.cff](CITATION.cff).
+If SpecDecon helped your work, please cite it. This lets other people find the program and lets its author see where it is used.
+
+> Amirkhanova, A. B. (2026). *SpecDecon: Interactive deconvolution of UV-Vis absorption spectra into peaks* (Version 0.2.1) [Computer software]. https://github.com/aruzhanamirkhan-coder/SpecDecon
+
+```bibtex
+@software{amirkhanova_specdecon,
+  author  = {Amirkhanova, Aruzhan Bauyrzhankyzy},
+  title   = {{SpecDecon}: Interactive deconvolution of {UV-Vis} absorption spectra into peaks},
+  year    = {2026},
+  version = {0.2.1},
+  url     = {https://github.com/aruzhanamirkhan-coder/SpecDecon}
+}
+```
+
+Give the version you used: it is in Help → About, which also copies this reference, and in the Info sheet of every exported workbook. “Cite this repository” on GitHub gives the same reference in other formats, from [`CITATION.cff`](CITATION.cff).
+
+**Как цитировать.** Если SpecDecon помог в вашей работе, пожалуйста, сошлитесь на него, указав версию (ссылка выше; её же копирует кнопка в окне **Справка → О программе**).
+
+## License
+
+SpecDecon is released under the [MIT License](LICENSE). The ready-to-run builds also contain third-party software, including Qt and PySide6 under the LGPL: see the [third-party notices](src/specdecon/licenses/THIRD_PARTY_NOTICES.txt).
 
 ## For developers
 
@@ -288,7 +308,7 @@ On macOS, signing the app fails while the repository is under a folder synced by
 
 CI builds on every version tag, on demand (“Run workflow”), on every push to `main` and `integration/**`, and on pull requests to `main`, so a change anywhere in `src/` that breaks the built program shows before a release. On other branches it builds only when a push changes `bundle/`, `pyproject.toml`, `constraints.txt`, a build workflow or `gui/smoke.py`, to save macOS minutes. The build job is `.github/workflows/build-app.yml`; `build.yml` and `build-branches.yml` call it.
 
-**To release:** set `__version__` in `src/specdecon/__init__.py` and `version` and `date-released` in `CITATION.cff`, then push a tag `v<version>`, for example `v0.1.0`. A tag with a suffix, such as `v0.1.0-rc1`, makes a pre-release. The release is published only after the tests and both smoke runs pass; a tag that does not match `__version__` is refused.
+**To release:** set `__version__` (and `RELEASE_YEAR`) in `src/specdecon/__init__.py`, `version` and `date-released` in `CITATION.cff` and the version under [How to cite](#how-to-cite), then push a tag `v<version>`, for example `v0.1.0`. A tag with a suffix, such as `v0.1.0-rc1`, makes a pre-release. The release is published only after the tests and both smoke runs pass; a tag that does not match `__version__` is refused.
 
 ### Layout
 
@@ -492,7 +512,8 @@ tests/
 - A guide page, its pictures and the Origin comparison are carried by `bundle/specdecon.spec` and `pyproject.toml`; smoke mode loads them in both languages, so a build that has lost one fails in CI. Authorship: the guide does not name the author (see "Authorship").
 
 **Authorship**
-- The author is credited only in the About dialog (names in `specdecon/__init__.py`), this README, `CITATION.cff` and `LICENSE`: never in the window title, a splash screen, exported files or a build's file properties.
+- The author is credited only in the About dialog (names in `specdecon/__init__.py`), this README, `CITATION.cff` and `LICENSE`: never in the window title, a splash screen, exported files or a build's file properties. An exported workbook says which version made it and links to [How to cite](#how-to-cite) (`CITE_URL`, a row of the Info sheet, the last note of the batch summary) instead of naming anyone.
+- The reference in the About dialog is `citation()` in `specdecon/__init__.py`. It, the one under [How to cite](#how-to-cite) and `CITATION.cff` must agree: on a release, change the version (and the year, `RELEASE_YEAR`) in all three.
 
 **Text**
 - No user-facing string is written in GUI code. Add `"area.name": (russian, english)` to `STRINGS` in `i18n.py`, and set it in a `retranslate()` method so that it follows the language switch. In `MainWindow`, `_action("key", callback)` does this for menu and toolbar actions.

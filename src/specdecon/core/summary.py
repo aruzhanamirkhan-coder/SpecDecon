@@ -24,6 +24,7 @@ from statistics import median
 
 from openpyxl import Workbook
 
+from specdecon import CITE_URL, __version__
 from specdecon.batch_text import notes_text, status_text
 from specdecon.core import labels
 from specdecon.core.errors import ExportError, ExportErrorReason, ProjectError, SpecDeconError
@@ -409,5 +410,6 @@ def _build_workbook(rows: Sequence[SummaryRow], footnotes: Sequence[str]) -> Wor
         notes.append(labels.SUMMARY_EDGE_BAND_NOTE)
     if corrected:
         notes.append(labels.SUMMARY_LAMP_CORRECTION_NOTE)
+    notes.append(labels.MADE_WITH_NOTE.format(version=__version__, url=CITE_URL))
     put_notes(sheet, notes, columns=_FOOTNOTE_COLUMNS, manual=manual)
     return workbook

@@ -138,6 +138,12 @@ STRINGS: dict[str, tuple[str, str]] = {
         "Interactive deconvolution of UV-Vis absorption spectra into peaks.",
     ),
     "about.author": ("Автор", "Author"),
+    "about.cite": ("Как цитировать", "How to cite"),
+    "about.cite_text": (
+        "Если SpecDecon помог в вашей работе, пожалуйста, сошлитесь на него:",
+        "If SpecDecon helped your work, please cite it:",
+    ),
+    "about.copy_citation": ("Скопировать ссылку", "Copy citation"),
     "about.license": ("Лицензия MIT", "MIT License"),
     "about.license_text": (
         "Программу можно свободно использовать, копировать, изменять и распространять, "

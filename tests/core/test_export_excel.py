@@ -7,6 +7,8 @@ from pathlib import Path
 import openpyxl
 import pytest
 
+from specdecon import CITE_URL, __version__
+
 from specdecon.core import (
     AnalysisSession,
     AxisUnit,
@@ -470,6 +472,18 @@ def test_the_info_sheet_says_when_snap_to_spectrum_was_off(fitted, export):
     assert rows["Snap to spectrum"][0] == "no"
 
 
+def test_the_info_sheet_says_which_version_made_it_and_links_to_how_to_cite_it(
+    fitted, export
+):
+    sheet = export(fitted)["Info"]
+
+    rows = named_rows(sheet)
+    assert rows["Program"][0] == f"SpecDecon {__version__}"
+    assert rows["How to cite"][0] == CITE_URL
+    link = next(row[1] for row in sheet.iter_rows() if row[0].value == "How to cite")
+    assert link.hyperlink.target == CITE_URL
+
+
 def test_no_person_is_credited_in_the_workbook(fitted, export):
     workbook = export(fitted)
 
@@ -478,7 +492,8 @@ def test_no_person_is_credited_in_the_workbook(fitted, export):
         for sheet in workbook
         for row in sheet.iter_rows(values_only=True)
         for value in row
-        if value is not None
+        # The link to How to cite holds the name of the repository's GitHub account.
+        if value is not None and value != CITE_URL
     ]
     properties = workbook.properties
     assert properties.creator == "SpecDecon"

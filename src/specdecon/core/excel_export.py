@@ -19,7 +19,7 @@ from openpyxl.styles import Alignment, Font
 from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.worksheet import Worksheet
 
-from specdecon import __version__
+from specdecon import CITE_URL, __version__
 from specdecon.core import labels
 from specdecon.core.background import BackgroundBaseline
 from specdecon.core.excel_chart import PlottedColumns, add_chart_sheet
@@ -241,6 +241,7 @@ def _info_sheet(sheet: Worksheet, session: "AnalysisSession", manual: bool) -> N
     saturated = int(np.count_nonzero(session.saturated_mask() & session.range_mask()))
     rows = [
         (labels.PROGRAM_INFO, f"{labels.PROGRAM_NAME} {__version__}"),
+        (labels.CITE_INFO, CITE_URL),
         # The name only: the folders of a full path often hold the user's name.
         (labels.SOURCE_FILE_INFO, metadata.file_name),
         (labels.SAMPLE_INFO, metadata.sample_name),
@@ -278,6 +279,9 @@ def _info_sheet(sheet: Worksheet, session: "AnalysisSession", manual: bool) -> N
                 cell = put_cell(sheet, row, column, value)
             if isinstance(value, datetime):
                 cell.number_format = _DATE_FORMAT
+            if isinstance(value, str) and value == CITE_URL:
+                cell.hyperlink = CITE_URL
+                cell.style = "Hyperlink"
             cell.alignment = Alignment(horizontal="left", vertical="top")
     if manual:
         status = sheet.cell(2, 2)

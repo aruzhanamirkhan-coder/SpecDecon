@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1
+
+- Help → About says how to cite SpecDecon, with a button that copies the reference, and gives the author's ORCID.
+- An exported workbook's Info sheet links to “How to cite”, and so does the last note of a batch summary. As before, no exported file names a person.
+- `CITATION.cff` gives the author's ORCID and affiliation, so that an archive such as Zenodo can credit the author.
+
 ## 0.2.0 (first public release)
 
 The source code is public from this version on, under the MIT License. The test spectra in the repository are synthetic.

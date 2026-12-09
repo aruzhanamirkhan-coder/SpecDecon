@@ -1,10 +1,11 @@
-"""The About dialog: the program's name and version, its author, its license and the
-way to the notices about the third-party software it is built with."""
+"""The About dialog: the program's name and version, its author, how to cite it, its
+license and the way to the notices about the third-party software it is built with."""
 
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import QDialog, QLabel, QPushButton, QVBoxLayout
 
-from specdecon import AUTHOR_CYRILLIC, AUTHOR_LATIN, __version__
+from specdecon import AUTHOR_CYRILLIC, AUTHOR_LATIN, ORCID, __version__, citation
 from specdecon.gui.notices_dialog import NoticesDialog
 from specdecon.i18n import Language, Translator
 
@@ -25,6 +26,14 @@ class AboutDialog(QDialog):
         self._description = QLabel()
         self._author_caption = QLabel()
         self._author = QLabel()
+        self._orcid = QLabel(f'ORCID <a href="https://orcid.org/{ORCID}">{ORCID}</a>')
+        self._orcid.setOpenExternalLinks(True)
+        self._cite_caption = QLabel()
+        self._cite_text = QLabel()
+        self.citation = QLabel(citation())
+        self.citation.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        self.copy_citation_button = QPushButton(autoDefault=False)
+        self.copy_citation_button.clicked.connect(self.copy_citation)
         self._license = QLabel()
         self._license_text = QLabel()
         self.notices_dialog = NoticesDialog(translator, self)
@@ -39,6 +48,12 @@ class AboutDialog(QDialog):
         layout.addSpacing(12)
         layout.addWidget(self._author_caption)
         layout.addWidget(self._author)
+        layout.addWidget(self._orcid)
+        layout.addSpacing(12)
+        layout.addWidget(self._cite_caption)
+        layout.addWidget(self._cite_text)
+        layout.addWidget(self.citation)
+        layout.addWidget(self.copy_citation_button, alignment=Qt.AlignmentFlag.AlignLeft)
         layout.addSpacing(12)
         layout.addWidget(self._license)
         layout.addWidget(self._license_text)
@@ -60,9 +75,15 @@ class AboutDialog(QDialog):
         if tr.language is Language.EN:
             names.reverse()
         self._author.setText("\n".join(names))
+        self._cite_caption.setText(tr("about.cite"))
+        self._cite_text.setText(tr("about.cite_text"))
+        self.copy_citation_button.setText(tr("about.copy_citation"))
         self._license.setText(tr("about.license"))
         self._license_text.setText(tr("about.license_text"))
         self.notices_button.setText(tr("about.notices"))
         self.close_button.setText(tr("about.close"))
         self.notices_dialog.retranslate()
         self.adjustSize()
+
+    def copy_citation(self) -> None:
+        QGuiApplication.clipboard().setText(citation())

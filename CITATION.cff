@@ -6,7 +6,15 @@ authors:
   - family-names: "Amirkhanova"
     given-names: "Aruzhan Bauyrzhankyzy"
     alias: "Амирханова Аружан Бауыржанқызы"
-version: "0.2.0"
-date-released: "2026-12-06"
+    orcid: "https://orcid.org/0009-0003-4999-7059"
+    affiliation: "Al-Farabi Kazakh National University"
+version: "0.2.1"
+date-released: "2026-12-09"
 license: MIT
 repository-code: "https://github.com/aruzhanamirkhan-coder/SpecDecon"
+url: "https://aruzhanamirkhan-coder.github.io/SpecDecon/"
+keywords:
+  - UV-Vis spectroscopy
+  - absorption spectrum
+  - deconvolution
+  - peak fitting

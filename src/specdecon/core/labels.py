@@ -505,6 +505,10 @@ def equation_title(equation: Equation) -> str:
 INFO_HEADERS = ["Setting", "Value", "Unit"]
 STATUS_INFO = "Status"  # only for manual peaks, with MANUAL_LABEL
 PROGRAM_INFO = "Program"
+# A link to the README's section on citing: an export names no person (see __init__.py).
+CITE_INFO = "How to cite"
+# The last note of the batch summary, which has no Info sheet.
+MADE_WITH_NOTE = "Made with SpecDecon {version}. How to cite it: {url}"
 SOURCE_FILE_INFO = "Source file"
 SAMPLE_INFO = "Sample"
 MEASURED_INFO = "Measured"
