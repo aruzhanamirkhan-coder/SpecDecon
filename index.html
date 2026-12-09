@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SpecDecon — Деконволюция UV-Vis спектров</title>
+  <meta name="description" content="Бесплатная программа для интерактивной деконволюции UV-Vis спектров поглощения на пики для Windows и macOS.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d4ed8'/%3E%3Cpath d='M4 23 C8 23 10 10 14 10 C18 10 19 20 22 15 C24 12 26 23 28 23' fill='none' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M5 23 C9 23 11 13 14 13 C17 13 19 23 23 23' fill='none' stroke='%2393c5fd' stroke-width='1.5' stroke-dasharray='2 2'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --ink: #0f172a;
+      --ink-secondary: #475569;
+      --ink-muted: #64748b;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --accent-border: #bfdbfe;
+      --teal: #0f766e;
+      --teal-soft: #f0fdfa;
+      --amber-bg: #fffbeb;
+      --amber-border: #fde68a;
+      --amber-ink: #92400e;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 30px -12px rgba(15, 23, 42, 0.12), 0 2px 6px -2px rgba(15, 23, 42, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Subtle spectrum accent stripe at the very top */
+    .top-stripe {
+      height: 4px;
+      background: linear-gradient(90deg, #6d28d9 0%, #1d4ed8 35%, #0284c7 68%, #0d9488 100%);
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Header */
+    header {
+      padding: 20px 0 12px;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(29, 78, 216, 0.25);
+      flex-shrink: 0;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .nav-link {
+      color: var(--ink-secondary);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 6px 8px;
+      border-radius: 8px;
+      transition: color 0.15s, background 0.15s;
+    }
+
+    .nav-link:hover {
+      color: var(--ink);
+      background: var(--surface-soft);
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .lang-btn {
+      border: 0;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .lang-btn.active {
+      background: var(--ink);
+      color: #ffffff;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 28px 0 32px;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+
+    .badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #16a34a;
+      flex-shrink: 0;
+    }
+
+    h1 {
+      margin: 0 auto 14px;
+      max-width: 720px;
+      font-size: clamp(28px, 4.4vw, 42px);
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .subtitle {
+      margin: 0 auto 28px;
+      max-width: 640px;
+      font-size: 17px;
+      color: var(--ink-secondary);
+      line-height: 1.6;
+    }
+
+    /* Download cards */
+    .download-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      max-width: 760px;
+      margin: 0 auto 14px;
+      text-align: left;
+    }
+
+    .dl-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      text-decoration: none;
+      color: inherit;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .dl-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      box-shadow: var(--shadow-md);
+    }
+
+    .dl-card.recommended {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.1), var(--shadow-md);
+    }
+
+    .rec-pill {
+      display: none;
+      position: absolute;
+      top: -11px;
+      right: 16px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .dl-card.recommended .rec-pill {
+      display: inline-block;
+    }
+
+    .dl-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .os-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: var(--surface-soft);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .dl-card.recommended .os-icon {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .dl-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .dl-meta {
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .dl-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 11px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 600;
+      transition: background 0.15s;
+    }
+
+    .dl-card:hover .dl-cta {
+      background: var(--accent-hover);
+    }
+
+    .dl-footnote {
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin: 0 auto;
+      max-width: 720px;
+    }
+
+    /* Screenshot preview */
+    .preview-section {
+      padding: 12px 0 36px;
+    }
+
+    .preview-frame {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .preview-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+    }
+
+    .preview-caption {
+      margin: 10px 4px 2px;
+      font-size: 13.5px;
+      color: var(--ink-muted);
+      text-align: center;
+    }
+
+    /* Sections */
+    .section {
+      padding: 20px 0 36px;
+    }
+
+    .section-title {
+      margin: 0 0 8px;
+      font-size: 24px;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .section-lead {
+      margin: 0 0 20px;
+      font-size: 15.5px;
+      color: var(--ink-secondary);
+    }
+
+    /* How-to-open card with OS tabs */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tabs {
+      display: inline-flex;
+      background: var(--surface-soft);
+      border-radius: 10px;
+      padding: 4px;
+      margin-bottom: 20px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 0;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .steps {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 14px;
+    }
+
+    .step {
+      display: grid;
+      grid-template-columns: 32px 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .step-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
+    .step-body {
+      font-size: 15px;
+      color: var(--ink);
+    }
+
+    .step-body strong {
+      color: var(--ink);
+    }
+
+    .step-note {
+      display: block;
+      margin-top: 3px;
+      font-size: 13.5px;
+      color: var(--ink-muted);
+    }
+
+    .callout {
+      margin-top: 18px;
+      padding: 13px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      color: var(--amber-ink);
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+
+    .callout strong {
+      font-weight: 700;
+    }
+
+    .tip-box {
+      margin-top: 14px;
+      padding: 13px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--teal-soft);
+      border: 1px solid #99f6e4;
+      color: #115e59;
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+
+    /* Features grid */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .feature-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .feature-card h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .feature-card p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--ink-secondary);
+      line-height: 1.5;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 26px 0 40px;
+      margin-top: 16px;
+      color: var(--ink-muted);
+      font-size: 13.5px;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .footer-links a {
+      color: var(--ink-secondary);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .footer-links a:hover {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9em;
+      background: var(--surface-soft);
+      padding: 1px 4px;
+      border-radius: 5px;
+      color: var(--ink);
+    }
+
+    /* Language visibility */
+    [data-lang="en"] { display: none; }
+    html[lang="en"] [data-lang="ru"] { display: none; }
+    html[lang="en"] [data-lang="en"] { display: revert; }
+
+    @media (max-width: 680px) {
+      .download-grid,
+      .features-grid {
+        grid-template-columns: 1fr;
+      }
+      .nav-link {
+        display: none;
+      }
+      .hero {
+        padding-top: 18px;
+      }
+      .card {
+        padding: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-stripe" aria-hidden="true"></div>
+
+  <header>
+    <div class="container">
+      <nav class="nav" aria-label="Primary">
+        <a class="brand" href="#">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M2.5 18.5C6 18.5 7.5 6.5 10.8 6.5C14 6.5 14.8 15.5 17.4 11.5C19 9 20.4 18.5 22 18.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M4 18.5C7 18.5 8.5 10 10.8 10C13.2 10 14.5 18.5 17.5 18.5" stroke="#93c5fd" stroke-width="1.5" stroke-dasharray="2.2 2.2"/>
+            </svg>
+          </span>
+          <span>SpecDecon</span>
+        </a>
+
+        <div class="nav-right">
+          <a class="nav-link" href="#how-to-open">
+            <span data-lang="ru">Как открыть</span>
+            <span data-lang="en">How to open</span>
+          </a>
+          <a class="nav-link" href="#features">
+            <span data-lang="ru">Возможности</span>
+            <span data-lang="en">Features</span>
+          </a>
+          <div class="lang-switch" role="group" aria-label="Language">
+            <button type="button" class="lang-btn active" id="btn-ru" onclick="setLang('ru')">RU</button>
+            <button type="button" class="lang-btn" id="btn-en" onclick="setLang('en')">EN</button>
+          </div>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="badge">
+          <span class="badge-dot" aria-hidden="true"></span>
+          <span data-lang="ru">Версия <span class="ver-label">v0.2.0</span> · бесплатно · без установки Python</span>
+          <span data-lang="en">Version <span class="ver-label">v0.2.0</span> · free · no Python required</span>
+        </div>
+
+        <h1>
+          <span data-lang="ru">Деконволюция UV-Vis спектров в одном окне</span>
+          <span data-lang="en">Interactive UV-Vis spectrum deconvolution</span>
+        </h1>
+
+        <p class="subtitle">
+          <span data-lang="ru">Ручная базовая линия, подгонка пиков Гаусса, Лоренца и Фойгта, погрешности, R² и готовый экспорт в Excel и PNG — без сложной настройки.</span>
+          <span data-lang="en">Interactive baseline subtraction, Gaussian, Lorentzian and Voigt peak fitting with uncertainties, R², and one-click Excel &amp; PNG export.</span>
+        </p>
+
+        <div class="download-grid">
+          <a
+            id="dl-win"
+            class="dl-card"
+            href="https://github.com/aruzhanamirkhan-coder/SpecDecon/releases/download/v0.2.0/SpecDecon-v0.2.0-windows.exe"
+          >
+            <span class="rec-pill">
+              <span data-lang="ru">Ваш компьютер</span>
+              <span data-lang="en">Recommended</span>
+            </span>
+            <div class="dl-head">
+              <span class="os-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M3 5.45 10.94 4.3v7.33H3V5.45Zm0 13.1 7.94 1.15v-7.25H3v6.1Zm8.93 1.29L21 21v-8.55h-9.07v7.39Zm0-15.68v7.47H21V3l-9.07 1.16Z"/>
+                </svg>
+              </span>
+              <div>
+                <div class="dl-title">Windows</div>
+                <div class="dl-meta">
+                  <span data-lang="ru">Windows 10 / 11 (64-bit) · .exe · <span id="size-win">91 МБ</span></span>
+                  <span data-lang="en">Windows 10 / 11 (64-bit) · .exe · <span id="size-win-en">91 MB</span></span>
+                </div>
+              </div>
+            </div>
+            <span class="dl-cta">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span data-lang="ru">Скачать для Windows</span>
+              <span data-lang="en">Download for Windows</span>
+            </span>
+          </a>
+
+          <a
+            id="dl-mac"
+            class="dl-card"
+            href="https://github.com/aruzhanamirkhan-coder/SpecDecon/releases/download/v0.2.0/SpecDecon-v0.2.0-macos-apple-silicon.zip"
+          >
+            <span class="rec-pill">
+              <span data-lang="ru">Ваш компьютер</span>
+              <span data-lang="en">Recommended</span>
+            </span>
+            <div class="dl-head">
+              <span class="os-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43Zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45Z"/>
+                </svg>
+              </span>
+              <div>
+                <div class="dl-title">macOS (Apple Silicon)</div>
+                <div class="dl-meta">
+                  <span data-lang="ru">Mac M1–M4, macOS 14.4+ · .zip · <span id="size-mac">65 МБ</span></span>
+                  <span data-lang="en">Mac M1–M4, macOS 14.4+ · .zip · <span id="size-mac-en">65 MB</span></span>
+                </div>
+              </div>
+            </div>
+            <span class="dl-cta">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span data-lang="ru">Скачать для Mac</span>
+              <span data-lang="en">Download for Mac</span>
+            </span>
+          </a>
+        </div>
+
+        <p class="dl-footnote">
+          <span data-lang="ru">Установка и права администратора не нужны. Интерфейс и встроенное руководство доступны на русском и английском языках.</span>
+          <span data-lang="en">No installation or admin rights required. Interface and built-in user guide are available in Russian and English.</span>
+        </p>
+      </div>
+    </section>
+
+    <section class="preview-section">
+      <div class="container">
+        <div class="preview-frame">
+          <img
+            id="app-screenshot"
+            src="images/fit-ru.png"
+            alt="Окно программы SpecDecon с подогнанными гауссовыми пиками, остатком и таблицей параметров"
+          >
+          <p class="preview-caption">
+            <span data-lang="ru">Пример работы в SpecDecon: спектр, базовая линия, четыре подогнанных пика, график остатка с R² и таблица параметров с погрешностями.</span>
+            <span data-lang="en">SpecDecon in action: spectrum, baseline, four fitted peaks, residual plot with R², and parameter table with standard errors.</span>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="how-to-open">
+      <div class="container">
+        <h2 class="section-title">
+          <span data-lang="ru">Как открыть программу после скачивания</span>
+          <span data-lang="en">How to open SpecDecon after downloading</span>
+        </h2>
+        <p class="section-lead">
+          <span data-lang="ru">При самом первом запуске Windows и macOS показывают стандартное предупреждение безопасности. Ниже — 3 простых шага, как открыть файл.</span>
+          <span data-lang="en">Windows and macOS show a standard security prompt on the very first launch. Follow these 3 quick steps.</span>
+        </p>
+
+        <div class="card">
+          <div class="tabs" role="tablist">
+            <button type="button" class="tab-btn active" id="tab-win" role="tab" aria-selected="true" onclick="setOsTab('win')">
+              Windows
+            </button>
+            <button type="button" class="tab-btn" id="tab-mac" role="tab" aria-selected="false" onclick="setOsTab('mac')">
+              macOS (M1–M4)
+            </button>
+          </div>
+
+          <!-- Windows panel -->
+          <div id="panel-win" class="tab-panel active" role="tabpanel">
+            <ol class="steps">
+              <li class="step">
+                <span class="step-num">1</span>
+                <div class="step-body">
+                  <span data-lang="ru">
+                    Сохраните скачанный файл <code>SpecDecon-…-windows.exe</code> в удобную папку (например, на Рабочий стол) и дважды щёлкните по нему.
+                    <span class="step-note">Если браузер предупреждает, что файл скачивают нечасто, выберите «Сохранить». Распаковывать и устанавливать ничего не нужно.</span>
+                  </span>
+                  <span data-lang="en">
+                    Save <code>SpecDecon-…-windows.exe</code> somewhere handy (such as your Desktop) and double-click it.
+                    <span class="step-note">If the browser says the file is not commonly downloaded, choose “Keep”. Nothing to unzip or install.</span>
+                  </span>
+                </div>
+              </li>
+              <li class="step">
+                <span class="step-num">2</span>
+                <div class="step-body">
+                  <span data-lang="ru">
+                    Если появилось синее окно <strong>«Система Windows защитила ваш компьютер»</strong>, нажмите <strong>«Подробнее»</strong>, а затем — <strong>«Выполнить в любом случае»</strong>.
+                    <span class="step-note">Это окно появляется только один раз для скачанного файла.</span>
+                  </span>
+                  <span data-lang="en">
+                    If a blue window says <strong>“Windows protected your PC”</strong>, click <strong>“More info”</strong>, then <strong>“Run anyway”</strong>.
+                    <span class="step-note">This prompt appears only once for the downloaded file.</span>
+                  </span>
+                </div>
+              </li>
+              <li class="step">
+                <span class="step-num">3</span>
+                <div class="step-body">
+                  <span data-lang="ru">
+                    Подождите около 20–30 секунд, пока откроется окно программы.
+                    <span class="step-note">При запуске программа распаковывает себя во временную папку (в первый раз дольше всего) — не запускайте её повторно, пока ждёте.</span>
+                  </span>
+                  <span data-lang="en">
+                    Wait about 20–30 seconds for the window to appear.
+                    <span class="step-note">The standalone file unpacks itself on startup (longest on the first run) — no need to click it again while waiting.</span>
+                  </span>
+                </div>
+              </li>
+            </ol>
+
+            <div class="callout">
+              <span data-lang="ru"><strong>Почему появляется предупреждение?</strong> У бесплатных академических программ обычно нет платной цифровой подписи Microsoft, поэтому Windows предупреждает о любом новом <code>.exe</code> файле.</span>
+              <span data-lang="en"><strong>Why does Windows warn?</strong> Free academic software does not carry a paid Microsoft code-signing certificate, so Windows prompts before running any new <code>.exe</code>.</span>
+            </div>
+
+            <div class="tip-box">
+              <span data-lang="ru"><strong>Получили готовый файл проекта <code>.specdecon</code>?</strong> Откройте SpecDecon и выберите <strong>Файл → Открыть проект…</strong> (или включите открытие двойным щелчком в меню <strong>Справка</strong>).</span>
+              <span data-lang="en"><strong>Received a <code>.specdecon</code> project file?</strong> Open SpecDecon and choose <strong>File → Open project…</strong> (or enable double-click opening under the <strong>Help</strong> menu).</span>
+            </div>
+          </div>
+
+          <!-- macOS panel -->
+          <div id="panel-mac" class="tab-panel" role="tabpanel">
+            <ol class="steps">
+              <li class="step">
+                <span class="step-num">1</span>
+                <div class="step-body">
+                  <span data-lang="ru">
+                    Откройте скачанный <code>.zip</code> двойным щелчком (Safari часто распаковывает его сам) и перетащите <strong>SpecDecon</strong> в папку <strong>«Программы»</strong>.
+                    <span class="step-note">Сборка работает на Mac с процессорами Apple Silicon (M1, M2, M3, M4) и macOS 14.4 или новее. На Mac с Intel не запускается.</span>
+                  </span>
+                  <span data-lang="en">
+                    Double-click the downloaded <code>.zip</code> (Safari often unzips it automatically) and drag <strong>SpecDecon</strong> into <strong>Applications</strong>.
+                    <span class="step-note">Runs on Apple silicon Macs (M1–M4) with macOS 14.4 or newer. Does not run on Intel Macs.</span>
+                  </span>
+                </div>
+              </li>
+              <li class="step">
+                <span class="step-num">2</span>
+                <div class="step-body">
+                  <span data-lang="ru">
+                    Дважды щёлкните по <strong>SpecDecon</strong>. macOS скажет, что разработчик не установлен — нажмите <strong>«Готово»</strong> (не нажимайте «Переместить в Корзину»).
+                  </span>
+                  <span data-lang="en">
+                    Double-click <strong>SpecDecon</strong>. macOS will say the developer cannot be verified — click <strong>“Done”</strong> (do not click “Move to Trash”).
+                  </span>
+                </div>
+              </li>
+              <li class="step">
+                <span class="step-num">3</span>
+                <div class="step-body">
+                  <span data-lang="ru">
+                    Откройте меню Apple → <strong>«Системные настройки»</strong> → <strong>«Конфиденциальность и безопасность»</strong>, прокрутите до раздела <strong>«Безопасность»</strong> и рядом с SpecDecon нажмите <strong>«Всё равно открыть»</strong>.
+                    <span class="step-note">Подтвердите паролем Mac или Touch ID. После этого программа будет открываться обычным двойным щелчком.</span>
+                  </span>
+                  <span data-lang="en">
+                    Open Apple menu → <strong>System Settings</strong> → <strong>Privacy &amp; Security</strong>, scroll down to <strong>Security</strong>, and click <strong>“Open Anyway”</strong> next to SpecDecon.
+                    <span class="step-note">Confirm with your Mac password or Touch ID. After that, a regular double-click opens it every time.</span>
+                  </span>
+                </div>
+              </li>
+            </ol>
+
+            <div class="callout">
+              <span data-lang="ru"><strong>Почему появляется предупреждение?</strong> У программы нет платной подписи разработчика Apple, поэтому macOS один раз просит подтвердить запуск вручную.</span>
+              <span data-lang="en"><strong>Why does macOS warn?</strong> The app does not carry a paid Apple Developer signature, so macOS asks you to approve it once.</span>
+            </div>
+
+            <div class="tip-box">
+              <span data-lang="ru"><strong>Получили готовый файл проекта <code>.specdecon</code>?</strong> После первого запуска SpecDecon такие файлы открываются обычным двойным щелчком или через <strong>Файл → Открыть проект…</strong></span>
+              <span data-lang="en"><strong>Received a <code>.specdecon</code> project file?</strong> Once SpecDecon has been opened once, project files open by double-clicking or via <strong>File → Open project…</strong></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="container">
+        <h2 class="section-title">
+          <span data-lang="ru">Что умеет SpecDecon</span>
+          <span data-lang="en">What SpecDecon does</span>
+        </h2>
+        <p class="section-lead">
+          <span data-lang="ru">Всё, что нужно для анализа UV-Vis спектров в лаборатории — с понятным пошаговым процессом.</span>
+          <span data-lang="en">Everything needed for lab UV-Vis spectrum deconvolution, in a clear step-by-step workflow.</span>
+        </p>
+
+        <div class="features-grid">
+          <div class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="8" y1="13" x2="16" y2="13"/>
+                <line x1="8" y1="17" x2="13" y2="17"/>
+              </svg>
+            </div>
+            <h3>
+              <span data-lang="ru">Любые спектры и оси</span>
+              <span data-lang="en">Flexible data &amp; axes</span>
+            </h3>
+            <p>
+              <span data-lang="ru">Читает файлы PerkinElmer UV WinLab, текстовые таблицы и Excel. Подгонка по энергии (эВ), длине волны (нм), волновому числу (см⁻¹) или своей формуле.</span>
+              <span data-lang="en">Opens PerkinElmer UV WinLab ASCII, two-column text and Excel files. Fit on energy (eV), wavelength (nm), wavenumber (cm⁻¹), or a custom X formula.</span>
+            </p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 19c3.5 0 5-12 8.5-12S15 15 18 11c1.5-2 2.5 8 3 8"/>
+                <line x1="3" y1="19" x2="21" y2="19"/>
+              </svg>
+            </div>
+            <h3>
+              <span data-lang="ru">Интерактивная базовая линия и пики</span>
+              <span data-lang="en">Interactive baseline &amp; peaks</span>
+            </h3>
+            <p>
+              <span data-lang="ru">Опорные точки на графике (Line, Spline, BSpline) или фон рассеяния; пики Гаусса, Лоренца и Фойгта с перетаскиванием мышью и автоподсказкой скрытых полос.</span>
+              <span data-lang="en">Origin-style anchor baseline (Line, Spline, BSpline) or smooth scattering background; draggable Gaussian, Lorentzian &amp; Voigt peaks with second-derivative hints.</span>
+            </p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2"/>
+                <line x1="3" y1="9" x2="21" y2="9"/>
+                <line x1="9" y1="21" x2="9" y2="9"/>
+              </svg>
+            </div>
+            <h3>
+              <span data-lang="ru">Точные числа и погрешности</span>
+              <span data-lang="en">Results, errors &amp; formulas</span>
+            </h3>
+            <p>
+              <span data-lang="ru">Подгонка на базе <code>lmfit</code>: центры и FWHM сразу в эВ, нм и см⁻¹, площади, доли Area (%), стандартные ошибки, R², график остатка и формулы для Word / LaTeX.</span>
+              <span data-lang="en">Powered by <code>lmfit</code>: centers and FWHM in eV, nm and cm⁻¹, areas, Area (%), standard errors, R², residual plot, and formulas ready for Word or LaTeX.</span>
+            </p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+            </div>
+            <h3>
+              <span data-lang="ru">Экспорт, проекты и серии спектров</span>
+              <span data-lang="en">Export, projects &amp; batch mode</span>
+            </h3>
+            <p>
+              <span data-lang="ru">Готовая книга Excel с графиками и таблицами, рисунки PNG 300 dpi, переносимые файлы проекта <code>.specdecon</code>, шаблоны и сводная таблица для серии образцов.</span>
+              <span data-lang="en">Excel workbooks with editable charts and tables, 300 dpi PNG figures, portable <code>.specdecon</code> project files, reusable templates, and batch summary tables.</span>
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-inner">
+        <div>
+          <span data-lang="ru"><strong>SpecDecon</strong> <span class="ver-label">v0.2.0</span> · Автор: Амирханова Аружан Бауыржанқызы</span>
+          <span data-lang="en"><strong>SpecDecon</strong> <span class="ver-label">v0.2.0</span> · Author: Amirkhanova Aruzhan Bauyrzhankyzy</span>
+        </div>
+        <div class="footer-links">
+          <a href="https://github.com/aruzhanamirkhan-coder/SpecDecon" target="_blank" rel="noopener">
+            <span data-lang="ru">Код на GitHub</span>
+            <span data-lang="en">GitHub repository</span>
+          </a>
+          <a href="https://github.com/aruzhanamirkhan-coder/SpecDecon/releases" target="_blank" rel="noopener">
+            <span data-lang="ru">Все версии</span>
+            <span data-lang="en">All releases</span>
+          </a>
+          <a id="origin-guide-link" href="https://github.com/aruzhanamirkhan-coder/SpecDecon/blob/main/docs/origin-comparison.md" target="_blank" rel="noopener">
+            <span data-lang="ru">Сравнение с Origin</span>
+            <span data-lang="en">Compare with Origin</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    function setLang(lang) {
+      document.documentElement.lang = lang;
+      document.getElementById('btn-ru').classList.toggle('active', lang === 'ru');
+      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+      var shot = document.getElementById('app-screenshot');
+      shot.src = lang === 'en' ? 'images/fit-en.png' : 'images/fit-ru.png';
+      shot.alt = lang === 'en'
+        ? 'SpecDecon window showing fitted Gaussian peaks, residual plot, and parameter table'
+        : 'Окно программы SpecDecon с подогнанными гауссовыми пиками, остатком и таблицей параметров';
+      var originLink = document.getElementById('origin-guide-link');
+      originLink.href = lang === 'en'
+        ? 'https://github.com/aruzhanamirkhan-coder/SpecDecon/blob/main/docs/origin-comparison.en.md'
+        : 'https://github.com/aruzhanamirkhan-coder/SpecDecon/blob/main/docs/origin-comparison.md';
+      document.title = lang === 'en'
+        ? 'SpecDecon — UV-Vis Spectrum Deconvolution'
+        : 'SpecDecon — Деконволюция UV-Vis спектров';
+      try { localStorage.setItem('specdecon-lang', lang); } catch (e) {}
+    }
+
+    function setOsTab(os) {
+      var isMac = os === 'mac';
+      document.getElementById('tab-win').classList.toggle('active', !isMac);
+      document.getElementById('tab-mac').classList.toggle('active', isMac);
+      document.getElementById('tab-win').setAttribute('aria-selected', String(!isMac));
+      document.getElementById('tab-mac').setAttribute('aria-selected', String(isMac));
+      document.getElementById('panel-win').classList.toggle('active', !isMac);
+      document.getElementById('panel-mac').classList.toggle('active', isMac);
+    }
+
+    (function init() {
+      // Restore saved language if chosen earlier; otherwise default to Russian
+      try {
+        var saved = localStorage.getItem('specdecon-lang');
+        if (saved === 'en' || saved === 'ru') setLang(saved);
+      } catch (e) {}
+
+      // Gently highlight the matching OS download button and guide tab
+      var ua = (navigator.userAgent || '').toLowerCase();
+      var platform = (navigator.platform || '').toLowerCase();
+      if (platform.indexOf('mac') !== -1 || ua.indexOf('macintosh') !== -1) {
+        document.getElementById('dl-mac').classList.add('recommended');
+        setOsTab('mac');
+      } else if (platform.indexOf('win') !== -1 || ua.indexOf('windows') !== -1) {
+        document.getElementById('dl-win').classList.add('recommended');
+        setOsTab('win');
+      }
+
+      // Silently refresh download URLs & sizes if a newer GitHub release is published later
+      if (typeof fetch === 'function') {
+        fetch('https://api.github.com/repos/aruzhanamirkhan-coder/SpecDecon/releases/latest', {
+          headers: { 'Accept': 'application/vnd.github+json' }
+        })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (rel) {
+            if (!rel || !rel.tag_name || !Array.isArray(rel.assets)) return;
+            var labels = document.querySelectorAll('.ver-label');
+            for (var i = 0; i < labels.length; i++) {
+              labels[i].textContent = rel.tag_name;
+            }
+            rel.assets.forEach(function (asset) {
+              var mb = Math.round(asset.size / (1024 * 1024));
+              if (/windows.*\.exe$/i.test(asset.name)) {
+                document.getElementById('dl-win').href = asset.browser_download_url;
+                document.getElementById('size-win').textContent = mb + ' МБ';
+                document.getElementById('size-win-en').textContent = mb + ' MB';
+              } else if (/macos.*\.zip$/i.test(asset.name)) {
+                document.getElementById('dl-mac').href = asset.browser_download_url;
+                document.getElementById('size-mac').textContent = mb + ' МБ';
+                document.getElementById('size-mac-en').textContent = mb + ' MB';
+              }
+            });
+          })
+          .catch(function () { /* fallback v0.2.0 links remain active */ });
+      }
+    })();
+  </script>
+</body>
+</html>
