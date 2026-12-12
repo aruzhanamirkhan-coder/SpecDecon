@@ -9,9 +9,10 @@ AUTHOR_LATIN = "Amirkhanova Aruzhan Bauyrzhankyzy"
 AUTHOR_CYRILLIC = "Амирханова Аружан Бауыржанқызы"
 ORCID = "0009-0003-4999-7059"
 
-REPOSITORY_URL = "https://github.com/aruzhanamirkhan-coder/SpecDecon"
-# The README's section on citing. Exported files point here instead of naming the author.
-CITE_URL = f"{REPOSITORY_URL}#how-to-cite"
+# Zenodo's concept DOI: it stands for every version and leads to the latest one.
+DOI = "10.5281/zenodo.25112260"
+# Where to find how to cite SpecDecon. Exported files give this instead of naming the author.
+CITE_URL = f"https://doi.org/{DOI}"
 
 
 def citation() -> str:
@@ -19,5 +20,5 @@ def citation() -> str:
     return (
         f"Amirkhanova, A. B. ({RELEASE_YEAR}). SpecDecon: Interactive deconvolution of "
         f"UV-Vis absorption spectra into peaks (Version {__version__}) [Computer software]. "
-        f"{REPOSITORY_URL}"
+        f"Zenodo. {CITE_URL}"
     )

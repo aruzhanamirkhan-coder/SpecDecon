@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- SpecDecon has a DOI on Zenodo, [10.5281/zenodo.25112260](https://doi.org/10.5281/zenodo.25112260). The reference in Help → About and the link in exported workbooks give it.
+
 ## 0.2.1
 
 - Help → About says how to cite SpecDecon, with a button that copies the reference, and gives the author's ORCID.

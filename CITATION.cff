@@ -10,6 +10,7 @@ authors:
     affiliation: "Al-Farabi Kazakh National University"
 version: "0.2.1"
 date-released: "2026-12-12"
+doi: "10.5281/zenodo.25112260"
 license: MIT
 repository-code: "https://github.com/aruzhanamirkhan-coder/SpecDecon"
 url: "https://aruzhanamirkhan-coder.github.io/SpecDecon/"

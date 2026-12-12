@@ -3,7 +3,7 @@
 import re
 from pathlib import Path
 
-from specdecon import ORCID, RELEASE_YEAR, __version__, citation
+from specdecon import DOI, ORCID, RELEASE_YEAR, __version__, citation
 
 ROOT = Path(__file__).parents[2]
 
@@ -14,6 +14,7 @@ def test_citation_cff_names_this_version_its_year_and_the_orcid():
     assert f'version: "{__version__}"' in cff
     assert re.search(rf'date-released: "{RELEASE_YEAR}-\d\d-\d\d"', cff)
     assert f'orcid: "https://orcid.org/{ORCID}"' in cff
+    assert f'doi: "{DOI}"' in cff
 
 
 def test_the_readme_gives_the_reference_of_the_about_dialog():
@@ -26,3 +27,4 @@ def test_the_readme_gives_the_reference_of_the_about_dialog():
     ) in section
     assert f"version = {{{__version__}}}" in section
     assert f"year    = {{{RELEASE_YEAR}}}" in section
+    assert f"doi     = {{{DOI}}}" in section

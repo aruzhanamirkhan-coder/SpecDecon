@@ -1,14 +1,12 @@
 """The About dialog, and where else the author's name may and may not appear."""
 
-from pathlib import Path
-
 import pytest
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import QLabel
 
 from specdecon.i18n import STRINGS, Language
-from specdecon import CITE_URL, ORCID, REPOSITORY_URL, __version__, citation
+from specdecon import CITE_URL, DOI, ORCID, __version__, citation
 
 LATIN = "Amirkhanova Aruzhan Bauyrzhankyzy"
 CYRILLIC = "Амирханова Аружан Бауыржанқызы"
@@ -60,7 +58,7 @@ def test_about_says_how_to_cite_and_copies_the_citation(window, open_about, lang
         assert STRINGS[key][caption] in text
     assert ORCID in text
     assert citation() in text
-    assert f"(Version {__version__})" in citation() and REPOSITORY_URL in citation()
+    assert f"(Version {__version__})" in citation() and citation().endswith(CITE_URL)
     assert dialog.copy_citation_button.text() == STRINGS["about.copy_citation"][caption]
 
     QGuiApplication.clipboard().clear()
@@ -69,10 +67,8 @@ def test_about_says_how_to_cite_and_copies_the_citation(window, open_about, lang
     assert QGuiApplication.clipboard().text() == citation()
 
 
-def test_the_link_to_how_to_cite_is_the_readme_section():
-    readme = (Path(__file__).parents[2] / "README.md").read_text(encoding="utf-8")
-    assert CITE_URL == f"{REPOSITORY_URL}#how-to-cite"
-    assert "\n## How to cite\n" in readme
+def test_the_link_to_how_to_cite_is_the_doi():
+    assert CITE_URL == f"https://doi.org/{DOI}"
 
 
 def test_about_is_in_the_help_menu_and_can_be_closed_and_reopened(window, open_about):

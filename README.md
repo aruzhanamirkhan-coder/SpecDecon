@@ -1,5 +1,7 @@
 # SpecDecon
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25112260.svg)](https://doi.org/10.5281/zenodo.25112260)
+
 Interactive deconvolution of UV-Vis absorption spectra into peaks: manual baseline, mouse-draggable peaks, peak formulas and exportable tables. Windows and macOS.
 
 Author: **Amirkhanova Aruzhan Bauyrzhankyzy** (Амирханова Аружан Бауыржанқызы), ORCID [0009-0003-4999-7059](https://orcid.org/0009-0003-4999-7059)
@@ -230,7 +232,7 @@ Ready-to-run builds for Windows and for Macs with Apple silicon; no Python neede
 
 If SpecDecon helped your work, please cite it. This lets other people find the program and lets its author see where it is used.
 
-> Amirkhanova, A. B. (2026). *SpecDecon: Interactive deconvolution of UV-Vis absorption spectra into peaks* (Version 0.2.1) [Computer software]. https://github.com/aruzhanamirkhan-coder/SpecDecon
+> Amirkhanova, A. B. (2026). *SpecDecon: Interactive deconvolution of UV-Vis absorption spectra into peaks* (Version 0.2.1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25112260
 
 ```bibtex
 @software{amirkhanova_specdecon,
@@ -238,11 +240,13 @@ If SpecDecon helped your work, please cite it. This lets other people find the p
   title   = {{SpecDecon}: Interactive deconvolution of {UV-Vis} absorption spectra into peaks},
   year    = {2026},
   version = {0.2.1},
-  url     = {https://github.com/aruzhanamirkhan-coder/SpecDecon}
+  publisher = {Zenodo},
+  doi     = {10.5281/zenodo.25112260},
+  url     = {https://doi.org/10.5281/zenodo.25112260}
 }
 ```
 
-Give the version you used: it is in Help → About, which also copies this reference, and in the Info sheet of every exported workbook. “Cite this repository” on GitHub gives the same reference in other formats, from [`CITATION.cff`](CITATION.cff).
+The DOI [10.5281/zenodo.25112260](https://doi.org/10.5281/zenodo.25112260) stands for every version and leads to the latest; each version also has its own on [Zenodo](https://doi.org/10.5281/zenodo.25112260). Give the version you used: it is in Help → About, which also copies this reference, and in the Info sheet of every exported workbook, beside the DOI. “Cite this repository” on GitHub gives the same reference in other formats, from [`CITATION.cff`](CITATION.cff).
 
 **Как цитировать.** Если SpecDecon помог в вашей работе, пожалуйста, сошлитесь на него, указав версию (ссылка выше; её же копирует кнопка в окне **Справка → О программе**).
 
@@ -512,7 +516,7 @@ tests/
 - A guide page, its pictures and the Origin comparison are carried by `bundle/specdecon.spec` and `pyproject.toml`; smoke mode loads them in both languages, so a build that has lost one fails in CI. Authorship: the guide does not name the author (see "Authorship").
 
 **Authorship**
-- The author is credited only in the About dialog (names in `specdecon/__init__.py`), this README, `CITATION.cff` and `LICENSE`: never in the window title, a splash screen, exported files or a build's file properties. An exported workbook says which version made it and links to [How to cite](#how-to-cite) (`CITE_URL`, a row of the Info sheet, the last note of the batch summary) instead of naming anyone.
+- The author is credited only in the About dialog (names in `specdecon/__init__.py`), this README, `CITATION.cff` and `LICENSE`: never in the window title, a splash screen, exported files or a build's file properties. An exported workbook says which version made it and gives the DOI (`CITE_URL`, a row “How to cite” of the Info sheet, the last note of the batch summary) instead of naming anyone.
 - The reference in the About dialog is `citation()` in `specdecon/__init__.py`. It, the one under [How to cite](#how-to-cite) and `CITATION.cff` must agree: on a release, change the version (and the year, `RELEASE_YEAR`) in all three.
 
 **Text**

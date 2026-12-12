@@ -492,8 +492,7 @@ def test_no_person_is_credited_in_the_workbook(fitted, export):
         for sheet in workbook
         for row in sheet.iter_rows(values_only=True)
         for value in row
-        # The link to How to cite holds the name of the repository's GitHub account.
-        if value is not None and value != CITE_URL
+        if value is not None
     ]
     properties = workbook.properties
     assert properties.creator == "SpecDecon"
